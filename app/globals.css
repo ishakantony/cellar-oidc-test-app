@@ -1,0 +1,43 @@
+:root {
+  color-scheme: light;
+  font-family: Helvetica, Arial, sans-serif;
+}
+
+body {
+  margin: 0;
+  background: #f5f1e8;
+  color: #1f1a17;
+}
+
+main {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 64px 24px;
+}
+
+.card {
+  background: #fffdfa;
+  border: 1px solid #d8cfc0;
+  border-radius: 16px;
+  padding: 24px;
+}
+
+.actions {
+  display: flex;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.button {
+  display: inline-block;
+  padding: 10px 16px;
+  border-radius: 999px;
+  background: #1f1a17;
+  color: #fffdfa;
+  text-decoration: none;
+}
+
+.button.secondary {
+  background: #e9dfcf;
+  color: #1f1a17;
+}
