@@ -11,6 +11,55 @@ type CallbackInput = {
   fetchImpl?: typeof fetch;
 };
 
+function getTokenExchangeErrorDetails(error: unknown) {
+  if (!error || typeof error !== 'object') {
+    return null;
+  }
+
+  const output = 'output' in error && error.output && typeof error.output === 'object' ? error.output : null;
+  const payload =
+    output && 'payload' in output && output.payload && typeof output.payload === 'object'
+      ? output.payload
+      : null;
+  const data = 'data' in error && error.data && typeof error.data === 'object' ? error.data : null;
+
+  const statusCode =
+    output && 'statusCode' in output && typeof output.statusCode === 'number' ? output.statusCode : null;
+
+  const providerError =
+    payload &&
+    'error' in payload &&
+    typeof payload.error === 'string' &&
+    payload.error.length > 0
+      ? payload.error
+      : data && 'error' in data && typeof data.error === 'string' && data.error.length > 0
+        ? data.error
+        : null;
+
+  const providerDescription =
+    data &&
+    'error_description' in data &&
+    typeof data.error_description === 'string' &&
+    data.error_description.length > 0
+      ? data.error_description
+      : payload &&
+          'message' in payload &&
+          typeof payload.message === 'string' &&
+          payload.message.length > 0
+        ? payload.message
+        : null;
+
+  if (!statusCode) {
+    return null;
+  }
+
+  return {
+    statusCode,
+    providerError,
+    providerDescription,
+  };
+}
+
 export async function completeAuthorizationCodeFlow({
   code,
   returnedState,
@@ -43,19 +92,20 @@ export async function completeAuthorizationCodeFlow({
     });
     tokenSet = accessToken.token;
   } catch (error) {
-    const statusCode =
-      error &&
-      typeof error === 'object' &&
-      'output' in error &&
-      error.output &&
-      typeof error.output === 'object' &&
-      'statusCode' in error.output &&
-      typeof error.output.statusCode === 'number'
-        ? error.output.statusCode
-        : null;
+    const details = getTokenExchangeErrorDetails(error);
 
-    if (statusCode) {
-      throw new Error(`Token exchange failed with status ${statusCode}`);
+    if (details) {
+      const parts = [`Token exchange failed with status ${details.statusCode}`];
+
+      if (details.providerError) {
+        parts.push(`error=${details.providerError}`);
+      }
+
+      if (details.providerDescription) {
+        parts.push(`details=${details.providerDescription}`);
+      }
+
+      throw new Error(parts.join(' | '));
     }
 
     throw error;

@@ -118,10 +118,19 @@ describe('completeAuthorizationCodeFlow', () => {
     ).rejects.toThrow('Missing PKCE verifier');
   });
 
-  it('maps simple-oauth2 token errors back to the existing message contract', async () => {
+  it('includes token endpoint status and provider details when available', async () => {
     oauthClientMock.getToken.mockRejectedValueOnce({
       output: {
         statusCode: 401,
+        payload: {
+          statusCode: 401,
+          error: 'invalid_client',
+          message: 'Response Error: 401 Unauthorized',
+        },
+      },
+      data: {
+        error: 'invalid_client',
+        error_description: 'Client authentication failed',
       },
     });
 
@@ -134,7 +143,9 @@ describe('completeAuthorizationCodeFlow', () => {
         config,
         fetchImpl: vi.fn(),
       })
-    ).rejects.toThrow('Token exchange failed with status 401');
+    ).rejects.toThrow(
+      'Token exchange failed with status 401 | error=invalid_client | details=Client authentication failed'
+    );
   });
 
   it('rejects when userinfo endpoint returns non-2xx', async () => {
