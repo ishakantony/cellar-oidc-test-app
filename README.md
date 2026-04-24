@@ -1,6 +1,30 @@
 # Cellar OIDC Test Client App
 
-This is a local-only relying-party app used to test Cellar as an OIDC provider.
+This is a small relying-party application for testing Cellar's OpenID Connect provider implementation.
+It behaves like a real OIDC client, but keeps the surface area intentionally narrow so the Cellar auth
+flow is easy to exercise during local development.
+
+Use this app to verify that Cellar can:
+
+- publish a working OIDC discovery document
+- start an authorization code flow with PKCE
+- return and validate `state`
+- exchange an authorization code for tokens
+- return profile claims through the configured scopes
+- support an app-local authenticated session after callback completion
+- distinguish public routes from protected routes
+
+This app is not the Cellar product UI and is not meant to be a production authentication starter kit.
+It is a focused test client for validating Cellar's OIDC behavior end to end.
+
+## What It Does
+
+- `/` shows the test client entry point and current local session state.
+- `/public` is intentionally open and requires no login.
+- `/login` loads Cellar's discovery document, creates PKCE and state values, then redirects to Cellar's authorization endpoint.
+- `/auth/callback` validates the returned state, exchanges the authorization code, builds a signed local session cookie, and redirects to `/protected`.
+- `/protected` requires the local test-client session and shows the decoded session and ID-token payload.
+- `/logout` clears only this test client's local session cookie. It does not sign the user out of Cellar.
 
 ## Setup
 
@@ -13,6 +37,16 @@ This is a local-only relying-party app used to test Cellar as an OIDC provider.
    - `OIDC_DUMMY_APP_CLIENT_SECRET` — must match Cellar's `OIDC_DUMMY_APP_OIDC_SECRET`
    - `DUMMY_APP_SESSION_SECRET` — a long random string for session encryption
 4. Start this app with `npm run dev`. It runs on `http://localhost:3001`.
+
+## Scripts
+
+```sh
+npm run dev
+npm run build
+npm run start
+npm run lint
+npm run test
+```
 
 ## Docker
 
@@ -51,14 +85,6 @@ To build a local image for the current machine only:
 ```sh
 make image
 ```
-
-## Flow
-
-- `/` shows the login entry point
-- `/login` redirects to Cellar authorize with PKCE
-- `/auth/callback` exchanges the code and creates a local session
-- `/protected` shows the authenticated page
-- `/logout` clears only the dummy-app session
 
 ## Manual Verification
 
