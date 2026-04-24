@@ -1,0 +1,17 @@
+services:
+  app:
+    build:
+      context: .
+      target: runner
+    image: ${IMAGE:-ishakantony/cellar-oidc-test-app}:${TAG:-latest}
+    restart: unless-stopped
+    ports:
+      - '${PORT:-3001}:3000'
+    environment:
+      DUMMY_APP_BASE_URL: ${DUMMY_APP_BASE_URL:-http://localhost:3001}
+      CELLAR_DISCOVERY_URL: ${CELLAR_DISCOVERY_URL:-http://host.docker.internal:3000/api/auth/.well-known/openid-configuration}
+      OIDC_DUMMY_APP_CLIENT_ID: ${OIDC_DUMMY_APP_CLIENT_ID:-oidc-dummy-app}
+      OIDC_DUMMY_APP_CLIENT_SECRET: ${OIDC_DUMMY_APP_CLIENT_SECRET:-replace-me}
+      DUMMY_APP_SESSION_SECRET: ${DUMMY_APP_SESSION_SECRET:-replace-with-a-long-random-string}
+    extra_hosts:
+      - 'host.docker.internal:host-gateway'

@@ -18,8 +18,8 @@ export async function GET(request: Request) {
 
   if (error) {
     console.error('OIDC authorization error:', error, url.searchParams.get('error_description'));
-    const response = NextResponse.redirect(new URL('/', request.url));
-    const secure = url.protocol === 'https:';
+    const response = NextResponse.redirect(new URL('/', config.appBaseUrl));
+    const secure = new URL(config.appBaseUrl).protocol === 'https:';
 
     response.cookies.set({
       name: STATE_COOKIE_NAME,
@@ -45,7 +45,7 @@ export async function GET(request: Request) {
 
   if (!code) {
     const response = new NextResponse('Missing code', { status: 400 });
-    const secure = url.protocol === 'https:';
+    const secure = new URL(config.appBaseUrl).protocol === 'https:';
 
     response.cookies.set({
       name: STATE_COOKIE_NAME,
@@ -92,8 +92,8 @@ export async function GET(request: Request) {
     });
   } catch (err) {
     console.error('OIDC callback failed:', err);
-    const response = NextResponse.redirect(new URL('/', request.url));
-    const secure = url.protocol === 'https:';
+    const response = NextResponse.redirect(new URL('/', config.appBaseUrl));
+    const secure = new URL(config.appBaseUrl).protocol === 'https:';
 
     response.cookies.set({
       name: STATE_COOKIE_NAME,
@@ -117,8 +117,8 @@ export async function GET(request: Request) {
     return response;
   }
 
-  const response = NextResponse.redirect(new URL('/protected', request.url));
-  const secure = url.protocol === 'https:';
+  const response = NextResponse.redirect(new URL('/protected', config.appBaseUrl));
+  const secure = new URL(config.appBaseUrl).protocol === 'https:';
 
   response.cookies.set({
     name: SESSION_COOKIE_NAME,

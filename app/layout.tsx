@@ -15,6 +15,9 @@ const geistMono = Geist_Mono({
 export const metadata = {
   title: 'Cellar OIDC Test Client App',
   description: 'Minimal OAuth 2.0 and OpenID Connect test client for Cellar.',
+  icons: {
+    icon: '/favicon.svg',
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

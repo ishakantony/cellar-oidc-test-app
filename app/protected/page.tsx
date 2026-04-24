@@ -5,6 +5,8 @@ import { redirect } from 'next/navigation';
 import { readAppConfig } from '@/lib/app-config';
 import { decodeSession, SESSION_COOKIE_NAME } from '@/lib/session';
 
+export const dynamic = 'force-dynamic';
+
 function decodeJwtPayload(token: string | undefined) {
   if (!token) {
     return null;

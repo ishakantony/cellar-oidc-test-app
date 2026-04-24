@@ -9,7 +9,7 @@ import {
 } from '@/lib/oidc';
 import { STATE_COOKIE_NAME, VERIFIER_COOKIE_NAME } from '@/lib/session';
 
-export async function GET(request: Request) {
+export async function GET() {
   const config = readAppConfig();
   const discovery = await fetchDiscovery(config.discoveryUrl);
   const client = createAuthorizationCodeClient(config, discovery);
@@ -26,7 +26,7 @@ export async function GET(request: Request) {
     })
   );
 
-  const secure = new URL(request.url).protocol === 'https:';
+  const secure = new URL(config.appBaseUrl).protocol === 'https:';
 
   response.cookies.set({
     name: STATE_COOKIE_NAME,

@@ -4,6 +4,8 @@ import Link from 'next/link';
 import { readAppConfig } from '@/lib/app-config';
 import { decodeSession, SESSION_COOKIE_NAME } from '@/lib/session';
 
+export const dynamic = 'force-dynamic';
+
 export default async function HomePage() {
   const config = readAppConfig();
   const cookieStore = await cookies();

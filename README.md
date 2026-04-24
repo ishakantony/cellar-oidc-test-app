@@ -14,6 +14,44 @@ This is a local-only relying-party app used to test Cellar as an OIDC provider.
    - `DUMMY_APP_SESSION_SECRET` — a long random string for session encryption
 4. Start this app with `npm run dev`. It runs on `http://localhost:3001`.
 
+## Docker
+
+To run the test client in Docker:
+
+```sh
+docker compose up
+```
+
+The app is available at `http://localhost:3001`.
+
+Use `docker compose up --build` after changing app code or dependencies.
+
+The compose file includes local defaults that match the development setup. If Cellar is running on your host machine, the container reaches it through:
+
+```sh
+CELLAR_DISCOVERY_URL=http://host.docker.internal:3000/api/auth/.well-known/openid-configuration
+```
+
+For a real test flow, set `OIDC_DUMMY_APP_CLIENT_SECRET` to the same value as Cellar's `OIDC_DUMMY_APP_OIDC_SECRET`, and use a long random `DUMMY_APP_SESSION_SECRET`.
+
+To build and push a multi-arch image:
+
+```sh
+make publish
+```
+
+This publishes `ishakantony/cellar-oidc-test-app:latest` for `linux/amd64` and `linux/arm64`. Override `TAG` when publishing a versioned image:
+
+```sh
+make publish TAG=0.1.0
+```
+
+To build a local image for the current machine only:
+
+```sh
+make image
+```
+
 ## Flow
 
 - `/` shows the login entry point

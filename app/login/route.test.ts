@@ -1,14 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/app-config', () => ({
-  readAppConfig: () => ({
+const { appConfig } = vi.hoisted(() => ({
+  appConfig: {
     appBaseUrl: 'http://localhost:3001',
     callbackUrl: 'http://localhost:3001/auth/callback',
     discoveryUrl: 'http://localhost:3000/api/auth/.well-known/openid-configuration',
     clientId: 'oidc-dummy-app',
     clientSecret: 'client-secret',
     sessionSecret: 'session-secret',
-  }),
+  },
+}));
+
+vi.mock('@/lib/app-config', () => ({
+  readAppConfig: () => appConfig,
 }));
 
 vi.mock('@/lib/oidc', () => ({
@@ -32,6 +36,8 @@ import { GET } from './route';
 
 describe('GET /login', () => {
   afterEach(() => {
+    appConfig.appBaseUrl = 'http://localhost:3001';
+    appConfig.callbackUrl = 'http://localhost:3001/auth/callback';
     vi.clearAllMocks();
   });
 
@@ -49,5 +55,15 @@ describe('GET /login', () => {
     expect(setCookie).toContain('HttpOnly');
     expect(setCookie).toContain('SameSite=lax');
     expect(setCookie).toContain('Path=/');
+  });
+
+  it('sets secure transient cookies from the configured public app URL', async () => {
+    appConfig.appBaseUrl = 'https://cellaroidctest.ishak.stream';
+    appConfig.callbackUrl = 'https://cellaroidctest.ishak.stream/auth/callback';
+
+    const response = await GET();
+
+    const setCookie = response.headers.get('set-cookie') ?? '';
+    expect(setCookie).toContain('Secure');
   });
 });

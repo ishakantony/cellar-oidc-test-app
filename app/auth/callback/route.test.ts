@@ -1,14 +1,18 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-vi.mock('@/lib/app-config', () => ({
-  readAppConfig: () => ({
+const { appConfig } = vi.hoisted(() => ({
+  appConfig: {
     appBaseUrl: 'http://localhost:3001',
     callbackUrl: 'http://localhost:3001/auth/callback',
     discoveryUrl: 'http://localhost:3000/api/auth/.well-known/openid-configuration',
     clientId: 'oidc-dummy-app',
     clientSecret: 'client-secret',
     sessionSecret: 'session-secret',
-  }),
+  },
+}));
+
+vi.mock('@/lib/app-config', () => ({
+  readAppConfig: () => appConfig,
 }));
 
 vi.mock('@/lib/callback', () => ({
@@ -24,6 +28,8 @@ import { GET } from './route';
 
 describe('GET /auth/callback', () => {
   afterEach(() => {
+    appConfig.appBaseUrl = 'http://localhost:3001';
+    appConfig.callbackUrl = 'http://localhost:3001/auth/callback';
     vi.clearAllMocks();
   });
 
@@ -46,6 +52,36 @@ describe('GET /auth/callback', () => {
     expect(setCookie).toContain('HttpOnly');
     expect(setCookie).toContain('SameSite=lax');
     expect(setCookie).toContain('Path=/');
+  });
+
+  it('uses the configured app base URL for the success redirect', async () => {
+    const response = await GET(
+      new Request('https://0.0.0.0:3000/auth/callback?code=test-code&state=test-state', {
+        headers: {
+          cookie: 'oidc_dummy_state=test-state; oidc_dummy_verifier=test-verifier',
+        },
+      })
+    );
+
+    expect(response.status).toBe(307);
+    expect(response.headers.get('location')).toBe('http://localhost:3001/protected');
+  });
+
+  it('sets secure cookies from the configured app base URL instead of the incoming request', async () => {
+    appConfig.appBaseUrl = 'https://cellaroidctest.ishak.stream';
+    appConfig.callbackUrl = 'https://cellaroidctest.ishak.stream/auth/callback';
+
+    const response = await GET(
+      new Request('http://0.0.0.0:3000/auth/callback?code=test-code&state=test-state', {
+        headers: {
+          cookie: 'oidc_dummy_state=test-state; oidc_dummy_verifier=test-verifier',
+        },
+      })
+    );
+
+    const setCookie = response.headers.get('set-cookie') ?? '';
+    expect(response.headers.get('location')).toBe('https://cellaroidctest.ishak.stream/protected');
+    expect(setCookie).toContain('Secure');
   });
 
   it('returns 400 when code is missing', async () => {
